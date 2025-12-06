@@ -1,0 +1,189 @@
+# Global Rules for Cursor AI
+
+## 1. Code Quality & Standards
+
+- Follow industry-standard Flutter best practices and proven architectural principles.
+- Maintain clean, readable, and maintainable code at all times.
+- Prefer modular design, ensuring each file, widget, class, or function has a single responsibility.
+- Extract reusable logic and UI into dedicated reusable widgets as much as possible to reduce duplication.
+- Perform periodic code cleanup to remove unused imports, dead code, obsolete widgets, and redundant logic.
+- Avoid deeply nested widgets—extract child widgets into private methods or separate widget classes.
+- Strictly avoid hard-coded values (dimensions, colors, styles, paths).
+
+### Separation of Concerns
+
+- Business logic **MUST NOT** exist in UI widgets.
+- All business logic **MUST** live inside Cubits/BLoCs or domain/service layers.
+
+### Purity of UI Code
+
+- UI code **MUST** be pure and declarative.
+- UI code **MUST NOT** contain side effects (e.g., async calls, timers, API calls, state mutation).
+- UI code **MUST NOT** perform complex calculations inside the `build()` method.
+
+### Code Quality & Structure
+
+- UI components **MUST NOT** directly depend on data sources, repositories, or services.
+- UI components **MUST** depend only on Cubit/BLoC state or pure parameters.
+- Widgets **SHOULD** be split to reduce `build()` size and improve readability.
+- Use `const` constructors whenever possible for performance.
+
+## 2. State Management
+
+- Use BLoC / Cubit for all state management—DO NOT use setState unless absolutely necessary.
+- Keep all business logic, validation, and transformations inside Cubits/Blocs, not in widgets.
+- Use:
+
+  - BlocProvider for dependency injection,
+  - BlocBuilder for UI updates,
+  - BlocConsumer for combined listening + building,
+  - BlocListener for effect-only actions.
+
+- Maintain small, predictable state classes—avoid large monolithic states.
+
+### Cubit Rules
+
+- Cubit classes **MUST** contain all state-manipulation logic.
+- Cubit **MUST** expose simple, high-level methods for UI to call (e.g., `login()`, `submit()`, `loadData()`).
+- Cubit **MUST NOT** contain UI code or widget references.
+
+## 3. Constants & Design System
+
+### AppSizes
+
+- **ALWAYS** use `AppSizes` constants for all spacing, padding, margins, and dimensions.
+- Never use hard-coded numeric values for:
+  - Spacing and layout (use `AppSizes.spaceXS`, `AppSizes.spaceSM`, etc.)
+  - Font sizes (use `AppSizes.textXS`, `AppSizes.textSM`, etc.)
+  - Border radius (use `AppSizes.radiusSM`, `AppSizes.radiusMD`, etc.)
+  - Icon sizes (use `AppSizes.iconSM`, `AppSizes.iconMD`, etc.)
+- If a needed constant doesn't exist, add it to `AppSizes` following the existing naming pattern.
+
+### AppColors
+
+- **ALWAYS** use `AppColors` constants for all color values.
+- Never use hard-coded color values like `Colors.white`, `Color(0xFF...)`, etc.
+- Use semantic color names from `AppColors` (e.g., `AppColors.white`, `AppColors.accent`, `AppColors.surface`).
+
+### AppTextStyles
+
+- **ALWAYS** use `AppTextStyles` constants for all text styling.
+- Never hard-code font sizes, weights, or styles in widgets.
+- Use semantic text style names (e.g., `AppTextStyles.heading`, `AppTextStyles.body`, `AppTextStyles.button`).
+
+### AppImages
+
+- **ALWAYS** use `AppImages` constants for all image asset paths.
+- Never hard-code image paths like `'assets/images/...'` directly in widgets.
+- All image paths must be centralized in `lib/constants/image_paths.dart`.
+- When adding new images, add the constant to `AppImages` class first.
+- Reuse existing image constants when possible (e.g., `AppImages.productHeadset` can be used in multiple places).
+
+## 4. Widget Organization
+
+### File Structure
+
+- Feature-specific widgets go in `lib/screens/{feature}/widgets/` folder.
+- Shared/reusable widgets go in `lib/widgets/` folder.
+- Widget files must use `_widget.dart` suffix (e.g., `account_header_widget.dart`).
+- Widget class names should match file names in PascalCase (e.g., `AccountHeaderWidget`).
+
+### Widget Extraction
+
+- Reusable UI sections **MUST** be extracted into separate widgets.
+- Complex UI sections **MUST** be extracted into separate widgets.
+- Only very small, trivial UI pieces may use functions returning widgets.
+- Prefer `StatelessWidget` components unless internal state is required.
+- Extract widgets when:
+
+  - Used more than once.
+  - Complex enough to warrant separation (50+ lines)
+  - Improves readability/organization.
+  - Provides independent responsibility.
+  - Reduces duplication or future maintenance costs.
+  - Has clear single responsibility
+  - Improves code readability
+
+- Break down large widgets into smaller, focused widgets.
+- Use private helper methods within widgets for better organization.
+
+## 5. Asset Management
+
+- Organize images in `assets/images/` with logical folder structure:
+  - `assets/images/account/` - Account/profile related images
+  - `assets/images/navigation/` - Navigation bar icons
+  - `assets/images/product/` - Product-related images
+  - `assets/images/onboarding/` - Onboarding images
+  - `assets/images/arrows/` - Arrow icons
+- Always add new image folders to `pubspec.yaml` assets section.
+- Use descriptive, lowercase file names with underscores (e.g., `cart_empty.png`, `arrow_back.png`).
+
+## Error Handling
+
+- Always provide error handling for:
+  - Image loading (use `errorBuilder` for `Image.asset` and `CachedNetworkImage`)
+  - Network requests
+  - User input validation
+- Use `CherryToast` for user-facing error and success notifications.
+- Provide fallback UI elements when data fails to load.
+
+## 7. Code Organization & Imports
+
+### Import Order
+
+- Group imports in this order:
+  1. Flutter/Dart packages
+  2. Third-party packages
+  3. Project constants (`../../constants/`)
+  4. Project services/models (`../../services/`, `../../models/`)
+  5. Project widgets (`../../widgets/`)
+  6. Feature-specific widgets (`widgets/`)
+- Use relative imports for files within the same feature.
+- Use package imports or relative paths for cross-feature imports.
+- Avoid unused imports, do cleanup regularly.
+
+## 8. File Naming
+
+- Use `snake_case` for all file and folder names.
+- Widget files: `{name}_widget.dart`
+- Screen files: `{name}_screen.dart`
+- Model files: `{name}_model.dart`
+- Service files: `{name}_service.dart`
+- Cubit files: `{name}_cubit.dart`
+- State files: `{name}_state.dart`
+
+## 9. Best Practices
+
+1. DRY Principle – No repeated logic or UI. Extract shared code aggressively.
+2. Single Responsibility Principle – Each widget/class does exactly one thing.
+3. Immutability – Prefer const wherever possible.
+4. Documentation – Add doc comments for reusable widgets, public methods, and complex logic.
+5. Type Safety – Avoid dynamic, enforce strong typing.
+6. Null Safety – Handle nullable values explicitly.
+7. Performance – Reduce widget rebuilds, use const, use selectors or smaller BlocBuilder scopes.
+8. Code Cleanup – Regularly remove unused files, widgets, imports, variables, debug prints.
+9. Reusability First – Before writing new UI, check if:
+
+   - A similar widget already exists
+   - Logic can be generalized
+   - A shared widget should be created
+
+## 10. Commit Format Rules
+
+Use Conventional Commits:
+
+- feat: – new features
+- fix: – bug fixes
+- docs: – documentation updates
+- ci: – automation/CI updates
+- refactor: – code restructuring without behavior changes
+- chore: – dependencies, small maintenance tasks
+
+### Examples:
+
+- `feat: add user authentication`
+- `fix: resolve login button issue`
+- `docs: update README with setup instructions`
+- `ci: add GitHub Actions workflow`
+- `refactor: simplify product detail screen`
+- `chore: update dependencies`
